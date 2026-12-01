@@ -103,6 +103,13 @@
       "asset": "kraken-mount.elf",
       "description": "Minimalist game mounter that registers debug PKGs and folder dumps — plain or packed with zstd/LZ4 — from the internal SSD, M.2 and USB drives on the home screen without installing them.",
       "category": "Utilities"
+    },
+    {
+      "name": "Kstuff-ng",
+      "repo": "EchoStretch/kstuff-ng",
+      "asset": "kstuff.elf",
+      "description": "Kernel payload enabling FPKG installation, homebrew execution, and SELF decryption on jailbroken PS5s (firmware 1.00–13.60).",
+      "category": "Unlocking"
     }
   ]
 }
