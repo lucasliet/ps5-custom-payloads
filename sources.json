@@ -110,6 +110,13 @@
       "asset": "kstuff.elf",
       "description": "Kernel payload enabling FPKG installation, homebrew execution, and SELF decryption on jailbroken PS5s (firmware 1.00–13.60).",
       "category": "Unlocking"
+    },
+    {
+      "name": "LPZ Framegen",
+      "repo": "Lilpez/LPZ-Framegen",
+      "asset": "lpz_framegen.elf",
+      "description": "Frame generation for PPSA38500 on a jailbroken PS5: 30 -> 60 FPS with MihawkGen + Guard and optional Lossless Scaling.",
+      "category": "Utilities"
     }
   ]
 }
