@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildIconCatalog, downloadBytes, snapshotManifest, withIconKey } from "./lib.mjs";
+import sourcesConfig from "../sources.json" with { type: "json" };
+import {
+  assetMatcher,
+  buildIconCatalog,
+  downloadBytes,
+  snapshotManifest,
+  versionedFilename,
+  withIconKey,
+} from "./lib.mjs";
 
 const asset = {
   name: "payloads.json",
@@ -99,4 +107,22 @@ test("icon keys never mutate the original entry", () => {
   withIconKey(entry, "abc123");
 
   assert.deepEqual(entry, { name: "A" });
+});
+
+test("PS5 MCP filename uses the stable asset stem, not the versioned release asset", () => {
+  const source = sourcesConfig.sources.find((entry) => entry.name === "PS5 MCP");
+  assert.ok(source);
+  assert.equal(source.asset, "ps5-mcp.elf");
+  assert.equal(source.category, "Utilities");
+
+  const matches = assetMatcher(source);
+  for (const version of ["1.0.0", "1.0.1", "1.0.2", "1.0.3"]) {
+    assert.equal(matches({ name: `ps5-mcp-${version}.elf` }), true);
+    assert.equal(versionedFilename(source.asset, `v${version}`), `ps5-mcp_v${version}.elf`);
+  }
+
+  assert.equal(matches({ name: "ps5-mcp.elf" }), true);
+  assert.equal(matches({ name: "ps5-mcp-1.0.3.txt" }), false);
+  assert.equal(matches({ name: "other-ps5-mcp-1.0.3.elf" }), false);
+  assert.equal(versionedFilename("ps5-mcp-1.0.3.elf", "v1.0.3"), "ps5-mcp-1.0.3_v1.0.3.elf");
 });

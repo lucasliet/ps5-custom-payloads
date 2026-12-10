@@ -117,6 +117,14 @@
       "asset": "lpz_framegen.elf",
       "description": "Frame generation for PPSA38500 on a jailbroken PS5: 30 -> 60 FPS with MihawkGen + Guard and optional Lossless Scaling.",
       "category": "Utilities"
+    },
+    {
+      "name": "PS5 MCP",
+      "repo": "Gl0ttis/ps5-mcp",
+      "asset": "ps5-mcp.elf",
+      "asset_pattern": "^ps5-mcp(-[\\d.]+)?\\.elf$",
+      "description": "MCP server payload for a jailbroken PS5: virtual DualSense, 4K native screenshots, process and klog tools, title launch and an ELF loader, so any MCP client can drive the console over HTTP.",
+      "category": "Utilities"
     }
   ]
 }
