@@ -3,8 +3,10 @@
 `sources.json` tracks upstream repositories. A snapshot release in this
 repository (`mirror-<UTC timestamp>` tag) holds one ELF per payload plus a
 `payloads.json` manifest asset. The catalog served to Payload Manager points
-`url`/`source_direct` at the mirrored assets; every other field keeps the
-upstream metadata (name, version, description, category, last_update).
+`url` at the mirrored asset and keeps `source_direct` on the upstream asset
+URL (so Payload Manager fetches the original release notes); every other
+field keeps the upstream metadata (name, version, description, category,
+last_update).
 
 Kept dependency-free (global fetch only) so `mirror.mjs`, `generate.mjs`
 and tests can all import it.
@@ -142,16 +144,26 @@ export async function snapshotManifest(snapshotRelease, token) {
 
 /**
  * Compare a freshly resolved upstream entry against a manifest entry.
- * `url`/`source_direct` are intentionally ignored: they carry the snapshot
- * tag, which changes on every snapshot even when the payload is identical.
- * `upstreamDigest` is GitHub's digest of the upstream bytes; when the
- * upstream provides none, version + date + metadata decide.
+ * `url` is intentionally ignored: it carries the snapshot tag, which changes
+ * on every snapshot even when the payload is identical. `source_direct` must
+ * keep the upstream asset URL so Payload Manager resolves the upstream
+ * release notes rather than the mirror snapshot's. `upstreamDigest` is
+ * GitHub's digest of the upstream bytes; when the upstream provides none,
+ * version + date + metadata decide.
+ *
+ * @param {Record<string, unknown>} entry - Entry from the previous snapshot manifest.
+ * @param {{ version: string, upstreamDigest?: string, source: Record<string, unknown>, lastUpdate?: string, sourceDirect?: string }} resolved - Freshly resolved upstream metadata.
+ * @returns {boolean} Whether the previous manifest entry is already up to date.
  */
-export function manifestEntryMatches(entry, { version, upstreamDigest, source, lastUpdate }) {
+export function manifestEntryMatches(
+  entry,
+  { version, upstreamDigest, source, lastUpdate, sourceDirect },
+) {
   return (
     entry.version === version &&
     (!upstreamDigest || entry.checksum === upstreamDigest) &&
     entry.source === `https://github.com/${source.repo}/releases` &&
+    (sourceDirect === undefined || entry.source_direct === sourceDirect) &&
     entry.last_update === lastUpdate &&
     entry.description === source.description &&
     entry.category === source.category

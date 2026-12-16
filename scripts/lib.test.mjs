@@ -5,6 +5,7 @@ import {
   assetMatcher,
   buildIconCatalog,
   downloadBytes,
+  manifestEntryMatches,
   snapshotManifest,
   versionedFilename,
   withIconKey,
@@ -125,4 +126,58 @@ test("PS5 MCP filename uses the stable asset stem, not the versioned release ass
   assert.equal(matches({ name: "ps5-mcp-1.0.3.txt" }), false);
   assert.equal(matches({ name: "other-ps5-mcp-1.0.3.elf" }), false);
   assert.equal(versionedFilename("ps5-mcp-1.0.3.elf", "v1.0.3"), "ps5-mcp-1.0.3_v1.0.3.elf");
+});
+
+const upstreamSource = {
+  repo: "owner/payload",
+  description: "A payload",
+  category: "Utilities",
+};
+const upstreamAssetUrl = "https://github.com/owner/payload/releases/download/v1.2/payload.elf";
+const resolvedUpstream = {
+  version: "v1.2",
+  upstreamDigest: "ab".repeat(32),
+  source: upstreamSource,
+  lastUpdate: "2026-12-16",
+  sourceDirect: upstreamAssetUrl,
+};
+const mirroredEntry = {
+  name: "Payload",
+  filename: "payload_v1.2.elf",
+  url: "https://github.com/lucasliet/ps5-custom-payloads/releases/download/mirror-20261216031700/payload_v1.2.elf",
+  source: "https://github.com/owner/payload/releases",
+  source_direct: upstreamAssetUrl,
+  description: "A payload",
+  last_update: "2026-12-16",
+  version: "v1.2",
+  category: "Utilities",
+  checksum: "ab".repeat(32),
+};
+
+test("manifest comparison rejects source_direct pointing at the mirror instead of upstream", () => {
+  const staleEntry = {
+    ...mirroredEntry,
+    source_direct:
+      "https://github.com/lucasliet/ps5-custom-payloads/releases/download/mirror-20261216031700/payload_v1.2.elf",
+  };
+
+  assert.equal(manifestEntryMatches(staleEntry, resolvedUpstream), false);
+});
+
+test("manifest comparison accepts matching upstream source_direct across snapshot tags", () => {
+  const nextSnapshotEntry = {
+    ...mirroredEntry,
+    url: "https://github.com/lucasliet/ps5-custom-payloads/releases/download/mirror-20261217031700/payload_v1.2.elf",
+  };
+
+  assert.equal(manifestEntryMatches(nextSnapshotEntry, resolvedUpstream), true);
+});
+
+test("manifest comparison detects upstream tag moves even without a digest change", () => {
+  const movedTag = {
+    ...resolvedUpstream,
+    sourceDirect: "https://github.com/owner/payload/releases/download/release-1.2/payload.elf",
+  };
+
+  assert.equal(manifestEntryMatches(mirroredEntry, movedTag), false);
 });

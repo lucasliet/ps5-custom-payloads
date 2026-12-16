@@ -29,7 +29,18 @@ function mirrorUrl(tag, filename) {
   return `https://github.com/${MIRROR_OWNER}/${MIRROR_REPO}/releases/download/${tag}/${filename}`;
 }
 
-function manifestEntry(source, { version, lastUpdate, checksum }, tag) {
+/**
+ * Build a manifest entry whose download `url` points at the mirrored copy
+ * while `source_direct` keeps the upstream asset URL: pldmgr resolves release
+ * notes from `source_direct` first, so pointing it at the mirror would show
+ * the snapshot notes instead of the upstream project's release notes.
+ *
+ * @param {Record<string, unknown>} source - Source definition from sources.json.
+ * @param {{ version: string, lastUpdate?: string, checksum: string, sourceDirect?: string }} resolved - Resolved release metadata.
+ * @param {string} tag - Snapshot release tag.
+ * @returns {Record<string, unknown>} The catalog manifest entry.
+ */
+function manifestEntry(source, { version, lastUpdate, checksum, sourceDirect }, tag) {
   const filename = versionedFilename(source.asset, version);
   const url = mirrorUrl(tag, filename);
   return {
@@ -37,7 +48,7 @@ function manifestEntry(source, { version, lastUpdate, checksum }, tag) {
     filename,
     url,
     source: `https://github.com/${source.repo}/releases`,
-    source_direct: url,
+    source_direct: sourceDirect ?? url,
     description: source.description,
     last_update: lastUpdate,
     version,
@@ -138,6 +149,7 @@ for (const source of sourcesConfig.sources) {
     source,
     version,
     lastUpdate: lastUpdateDate(release, asset),
+    sourceDirect: asset.browser_download_url,
     upstreamDigest: checksumFromDigest(asset.digest),
     upstreamUrl: asset.url,
     unchanged: manifestEntryMatches(previousManifest.get(source.name) ?? {}, {
@@ -145,6 +157,7 @@ for (const source of sourcesConfig.sources) {
       upstreamDigest: checksumFromDigest(asset.digest),
       source,
       lastUpdate: lastUpdateDate(release, asset),
+      sourceDirect: asset.browser_download_url,
     }),
   });
 }
@@ -177,13 +190,17 @@ for (const item of planned) {
     const asset = previous.assets?.find((a) => a.name === item.fallbackEntry.filename);
     if (!asset) throw new Error(`${item.source.name}: fallback asset missing from ${previous.tag_name}`);
     bytes = await downloadBytes(asset.url, token());
-    base = { version: item.fallbackEntry.version, lastUpdate: item.fallbackEntry.last_update };
+    base = {
+      version: item.fallbackEntry.version,
+      lastUpdate: item.fallbackEntry.last_update,
+      sourceDirect: item.fallbackEntry.source_direct,
+    };
   } else {
     bytes = await downloadBytes(item.upstreamUrl, token());
     if (item.upstreamDigest && sha256Hex(bytes) !== item.upstreamDigest) {
       console.warn(`${item.source.name}: downloaded bytes differ from upstream digest`);
     }
-    base = { version: item.version, lastUpdate: item.lastUpdate };
+    base = { version: item.version, lastUpdate: item.lastUpdate, sourceDirect: item.sourceDirect };
   }
   const checksum = sha256Hex(bytes);
   const entry = manifestEntry(item.source, { ...base, checksum }, tag);
