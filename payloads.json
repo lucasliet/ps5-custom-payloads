@@ -52,7 +52,7 @@
       "version": "v1.0.0-beta9",
       "category": "Unlocking",
       "checksum": "f2d4877d42f0a8ecb5595772eea76ecc415da4a71084e89151d745adf32c5515",
-      "icon_key": "6a1eed4efce2f5baee0e4583a013131110ebc978a3a15c35295a48b942f2fd4d"
+      "icon_key": "171cb14b4bd7df4a9d86565e3b79cc64dc1662b0b7f8a7e033a15b11fbb6e10c"
     },
     {
       "name": "WebKit Autoloader",
@@ -156,7 +156,7 @@
       "version": "v0.8.0",
       "category": "Utilities",
       "checksum": "2f7d548cdb5c2beba631299fa9f1e5c18cca65c648443f9f36ffab9940a6a5ac",
-      "icon_key": "1037539e490b52b486f994389c9030548b58eec0fa380bb1ecdaa6b71ae99154"
+      "icon_key": "879806f0f555f276636b801f96019d25432dcf21da9403adcebcba170a2719a4"
     },
     {
       "name": "Dump Forge",
